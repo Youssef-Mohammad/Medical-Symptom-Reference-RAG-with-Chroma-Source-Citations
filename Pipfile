@@ -12,6 +12,7 @@ tiktoken = "*"
 langchain-huggingface = "*"
 langchain-chroma = "*"
 sentence-transformers = "*"
+langchain-groq = "*"
 
 [dev-packages]
 

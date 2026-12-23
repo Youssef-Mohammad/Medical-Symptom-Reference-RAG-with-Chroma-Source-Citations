@@ -1,10 +1,18 @@
 import hashlib
 
+import dotenv
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
+from langchain_groq import ChatGroq
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf import PdfReader
+
+dotenv.load_dotenv()
+
+llm = model = ChatGroq(
+    model="openai/gpt-oss-20b",
+)
 
 embedding_model = HuggingFaceEmbeddings(
     model_name="sentence-transformers/all-MiniLM-L6-v2",
@@ -61,10 +69,23 @@ def main():
     # chunks & ids -> vector database (no need to embed them yourself)
     vector_db.add_documents(chunks, ids=ids)
 
-    all_vectors = vector_db.get()
+    while True:
+        user_input = input('Ask something: (type "q" to quit): ').strip().lower()
 
-    print(len(all_vectors["documents"]))
-    print(all_vectors["documents"][0])
+        if user_input in ["q", "quit"]:
+            print("Goodbye!")
+            break
+
+        retrieved_chunks = vector_db.similarity_search_with_score(
+            user_input, k=3
+        )  # each row is a (chunk, score)
+
+        for index, chunk in enumerate(retrieved_chunks):
+            print(f"---- Chunk {index} ----\n")
+            print(f"Score: {chunk[1]:.3f}")
+            print(f"Metadata: source: {chunk[0].metadata['source']}")
+            print(f"Metadata: page_number: {chunk[0].metadata['page_number']}")
+            print(chunk[0].page_content[:200] + "\n")
 
 
 if __name__ == "__main__":
