@@ -10,9 +10,37 @@ from pypdf import PdfReader
 
 dotenv.load_dotenv()
 
-llm = model = ChatGroq(
+llm_client = model = ChatGroq(
     model="openai/gpt-oss-20b",
+    temperature=0.7,
 )
+
+
+def llm(query, context):
+    system_prompt = f"""You are a medical information assistant. Answer the user's question using ONLY
+    the provided source documents below.
+
+    Rules you must follow:
+    1. Base your answer ONLY on the provided sources — do not use outside knowledge
+    2. If the sources don't contain enough information to answer, say exactly: "I don't have enough information to answer
+    this question."
+    3. Cite sources using [Source N] notation whenever you use information from them
+    4. If sources contradict each other, mention the contradiction
+    5. Be concise — answer in 3-5 sentences unless the question requires more detail
+    6. Never speculate or make assumptions beyond what the sources say
+
+    Sources:
+    {context}"""
+
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": query},
+    ]
+
+    response = llm_client.invoke(messages)
+
+    return response.content
+
 
 embedding_model = HuggingFaceEmbeddings(
     model_name="sentence-transformers/all-MiniLM-L6-v2",
@@ -80,12 +108,16 @@ def main():
             user_input, k=3
         )  # each row is a (chunk, score)
 
-        for index, chunk in enumerate(retrieved_chunks):
-            print(f"---- Chunk {index} ----\n")
-            print(f"Score: {chunk[1]:.3f}")
-            print(f"Metadata: source: {chunk[0].metadata['source']}")
-            print(f"Metadata: page_number: {chunk[0].metadata['page_number']}")
-            print(chunk[0].page_content[:200] + "\n")
+        parts = []
+
+        for index, (doc, score) in enumerate(retrieved_chunks):
+            parts.append(
+                f"[Source {index + 1} | Page Number {doc.metadata.get('page_number', '?')} | Retrieval_score {score:.3f}\n{doc.page_content}]"
+            )
+
+        context = "\n\n------\n\n".join(parts)
+
+        print(llm(user_input, context))
 
 
 if __name__ == "__main__":
