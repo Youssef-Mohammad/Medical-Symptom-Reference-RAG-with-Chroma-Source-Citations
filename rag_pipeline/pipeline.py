@@ -4,7 +4,7 @@ from rag_pipeline.chunker import DocumentChunker
 from rag_pipeline.config import RAGConfig
 from rag_pipeline.embeddings import EmbeddingProvider
 from rag_pipeline.llm import LLMClient
-from rag_pipeline.loader import PDFLoader
+from rag_pipeline.loader import BaseDocumentLoader, DirectoryLoader
 from rag_pipeline.memory import ConversationMemory
 from rag_pipeline.prompt_builder import PromptBuilder
 from rag_pipeline.vector_store import VectorStore
@@ -15,7 +15,7 @@ class RAGPipeline:
 
     def __init__(
         self,
-        loader: PDFLoader,
+        loader: DirectoryLoader | BaseDocumentLoader,
         chunker: DocumentChunker,
         vector_store: VectorStore,
         prompt_builder: PromptBuilder,
@@ -45,7 +45,7 @@ class RAGPipeline:
             distance_metric=config.distance_metric,
         )
         return cls(
-            loader=PDFLoader(),
+            loader=DirectoryLoader(recursive=config.recursive_load),
             chunker=DocumentChunker(
                 chunk_size=config.chunk_size,
                 chunk_overlap=config.chunk_overlap,
@@ -60,9 +60,9 @@ class RAGPipeline:
             top_k=config.top_k,
         )
 
-    def ingest(self, file_path: str | Path) -> int:
-        """Load a PDF, split it into chunks, and persist them in the vector store."""
-        documents = self._loader.load(file_path)
+    def ingest(self, path: str | Path) -> int:
+        """Load all supported files from a folder (or single file), chunk, and persist them."""
+        documents = self._loader.load(path)
         chunks = self._chunker.split(documents)
         stored_ids = self._vector_store.add_documents(chunks)
         return len(stored_ids)

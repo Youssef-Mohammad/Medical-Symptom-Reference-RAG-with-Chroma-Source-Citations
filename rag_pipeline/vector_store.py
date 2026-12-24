@@ -25,8 +25,13 @@ class VectorStore:
 
     @staticmethod
     def generate_id(document: Document) -> str:
-        """Generate a deterministic MD5 content hash to prevent duplicate vectors."""
-        return hashlib.md5(document.page_content.encode()).hexdigest()
+        """Generate a deterministic MD5 hash scoped to file, page, and content."""
+        source = str(
+            document.metadata.get("file_path") or document.metadata.get("source", "")
+        )
+        page = str(document.metadata.get("page_number", ""))
+        raw = f"{source}:{page}:{document.page_content}"
+        return hashlib.md5(raw.encode()).hexdigest()
 
     def add_documents(self, documents: list[Document]) -> list[str]:
         """Store unique document chunks in Chroma using deterministic IDs."""

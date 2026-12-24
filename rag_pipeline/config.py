@@ -7,7 +7,8 @@ import dotenv
 class RAGConfig:
     """Central configuration for the Medical Symptom Reference RAG pipeline."""
 
-    pdf_path: str = "symptoms.pdf"
+    documents_dir: str = "data"
+    recursive_load: bool = True
     chunk_size: int = 110
     chunk_overlap: int = 10
     embedding_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"

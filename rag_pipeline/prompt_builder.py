@@ -30,7 +30,8 @@ class PromptBuilder:
         """Format retrieved (document, score) pairs into labeled source blocks."""
         parts = [
             (
-                f"[Source {index + 1} | Page Number {doc.metadata.get('page_number', '?')} "
+                f"[Source {index + 1} | File {doc.metadata.get('source', 'unknown')} "
+                f"| Page Number {doc.metadata.get('page_number', '?')} "
                 f"| Retrieval_score {score:.3f}\n{doc.page_content}]"
             )
             for index, (doc, score) in enumerate(retrieved_chunks)
