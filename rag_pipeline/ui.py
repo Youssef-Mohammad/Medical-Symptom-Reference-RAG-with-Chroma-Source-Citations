@@ -35,7 +35,7 @@ class StreamlitRAGApp:
     <style>
     .block-container {
         max-width: 900px;
-        padding-top: 2rem;
+        padding-top: 5rem;
         padding-bottom: 5rem;
     }
     .source-card {
@@ -137,7 +137,8 @@ class StreamlitRAGApp:
             if col_reindex.button("🔄 Re-index", use_container_width=True):
                 with st.spinner("Re-indexing data folder..."):
                     count = pipeline.ingest(self._inventory.directory)
-                st.toast(f"Indexed {count} chunks from {self._inventory.directory}/")
+                st.toast(
+                    f"Indexed {count} chunks from {self._inventory.directory}/")
                 st.rerun()
 
             if col_new_chat.button("✨ New Chat", use_container_width=True):
@@ -168,7 +169,8 @@ class StreamlitRAGApp:
                 continue
 
             with st.spinner(f"Indexing {uploaded.name}..."):
-                saved_path = self._inventory.save_file(uploaded.name, raw_bytes)
+                saved_path = self._inventory.save_file(
+                    uploaded.name, raw_bytes)
                 chunk_count = pipeline.ingest(saved_path)
 
             st.session_state.processed_uploads.add(fingerprint)
@@ -229,7 +231,8 @@ class StreamlitRAGApp:
                 if message["role"] == "assistant" and message.get("sources"):
                     self._render_sources(message["sources"])
 
-        prompt = st.chat_input("Ask a question about your uploaded documents...")
+        prompt = st.chat_input(
+            "Ask a question about your uploaded documents...")
         if st.session_state.pending_prompt:
             prompt = st.session_state.pending_prompt
             st.session_state.pending_prompt = None
@@ -258,7 +261,8 @@ class StreamlitRAGApp:
             )
             return
 
-        st.session_state.chat_messages.append({"role": "user", "content": prompt})
+        st.session_state.chat_messages.append(
+            {"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
 
@@ -304,7 +308,8 @@ class StreamlitRAGApp:
             for src in sources:
                 safe_source = html.escape(str(src["source"]))
                 safe_page = html.escape(str(src["page_number"]))
-                safe_content = html.escape(str(src["content"])).replace("\n", "<br>")
+                safe_content = html.escape(
+                    str(src["content"])).replace("\n", "<br>")
                 st.markdown(
                     (
                         "<div class='source-card'>"
