@@ -16,10 +16,43 @@ Instead of relying on a model's parametric memory—which can hallucinate or omi
 
 ```text
 .
-├── data/                 # Place your 25-page medical symptom PDF here
-├── chroma_db/            # Persistent Chroma vector store directory (generated on ingest)
-├── .env.example          # Environment variable template (e.g., API keys / model settings)
-├── requirements.txt      # Python dependencies
-├── ingest.py             # Load PDF, chunk text with page metadata, embed, and store in Chroma
-├── query.py              # Retrieve relevant chunks, run grounded prompt, and print citations
-└── README.md
+├── rag_pipeline/
+│   ├── __init__.py       # Exports the public classes of the rag_pipeline package
+│   ├── config.py         # RAGConfig dataclass for centralized settings and .env loading
+│   ├── loader.py         # PDFLoader class to extract text and page metadata from PDFs
+│   ├── chunker.py        # DocumentChunker class to split documents into token-sized chunks
+│   ├── embeddings.py     # EmbeddingProvider class wrapping HuggingFace embeddings
+│   ├── vector_store.py   # VectorStore class managing Chroma storage, MD5 IDs, and search
+│   ├── prompt_builder.py # PromptBuilder class formatting cited context and chat messages
+│   ├── llm.py            # LLMClient class wrapping ChatGroq for answer generation
+│   ├── pipeline.py       # RAGPipeline class orchestrating ingestion and QA queries
+│   └── cli.py            # RAGCLI class providing the interactive terminal Q&A loop
+├── chroma/               # Persistent Chroma vector store directory (generated on ingest)
+├── main.py                # Application entry point wiring config, pipeline, and CLI
+├── symptoms.pdf          # 25-page medical disease symptom reference PDF
+├── Pipfile               # Pipenv dependency and Python version definitions
+├── Pipfile.lock          # Locked dependency versions for reproducible installs
+├── .env                  # Local environment variables (e.g., GROQ_API_KEY; gitignored)
+└── README.md             # Project overview and documentation
+```
+
+## File Responsibilities
+
+| File | Class / Component | Responsibility |
+| --- | --- | --- |
+| `main.py` | `main()` | Entry point that loads configuration, builds the RAG pipeline, ingests `symptoms.pdf`, and launches the CLI. |
+| `rag_pipeline/__init__.py` | Package exports | Re-exports all public classes so consumers can import them directly from `rag_pipeline`. |
+| `rag_pipeline/config.py` | `RAGConfig` | Holds all pipeline configuration values (paths, chunking, embedding, Chroma, LLM, and retrieval settings) and loads `.env` via `from_env()`. |
+| `rag_pipeline/loader.py` | `PDFLoader` | Reads a PDF page by page with `pypdf` and converts each page into a LangChain `Document` with `source` and `page_number` metadata. |
+| `rag_pipeline/chunker.py` | `DocumentChunker` | Splits loaded `Document` objects into overlapping, token-bounded chunks using `RecursiveCharacterTextSplitter`. |
+| `rag_pipeline/embeddings.py` | `EmbeddingProvider` | Configures and exposes the normalized HuggingFace embedding model (`all-MiniLM-L6-v2`). |
+| `rag_pipeline/vector_store.py` | `VectorStore` | Persists chunks to Chroma with deterministic MD5 content hashes (preventing duplicate vectors) and executes cosine similarity search. |
+| `rag_pipeline/prompt_builder.py` | `PromptBuilder` | Formats retrieved `(Document, score)` chunks with `[Source N \| Page Number \| Retrieval_score]` headers and constructs grounded system/user messages. |
+| `rag_pipeline/llm.py` | `LLMClient` | Wraps `ChatGroq` to send prompt messages to the LLM and return the generated text response. |
+| `rag_pipeline/pipeline.py` | `RAGPipeline` | Coordinates the end-to-end `ingest()` and `query()` workflows via dependency injection and provides a `from_config()` factory method. |
+| `rag_pipeline/cli.py` | `RAGCLI` | Manages the interactive command-line prompt loop, handles empty inputs and exit commands (`q` / `quit`), and prints answers. |
+| `symptoms.pdf` | Reference data | Source 25-page medical symptom reference document indexed into Chroma. |
+| `chroma/` | Vector store data | On-disk Chroma SQLite and HNSW index files created and updated during ingestion. |
+| `Pipfile` / `Pipfile.lock` | Dependencies | Manages Python 3.12 dependencies and locked package versions via Pipenv. |
+| `.env` | Secrets / env vars | Stores local environment variables such as `GROQ_API_KEY` (excluded from version control). |
+
