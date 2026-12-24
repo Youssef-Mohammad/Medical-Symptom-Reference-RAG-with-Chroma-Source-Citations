@@ -24,6 +24,7 @@ Instead of relying on a model's parametric memory—which can hallucinate or omi
 │   ├── embeddings.py     # EmbeddingProvider class wrapping HuggingFace embeddings
 │   ├── vector_store.py   # VectorStore class managing Chroma storage, MD5 IDs, and search
 │   ├── prompt_builder.py # PromptBuilder class formatting cited context and chat messages
+│   ├── memory.py         # ConversationMemory class storing recent user/assistant turns
 │   ├── llm.py            # LLMClient class wrapping ChatGroq for answer generation
 │   ├── pipeline.py       # RAGPipeline class orchestrating ingestion and QA queries
 │   └── cli.py            # RAGCLI class providing the interactive terminal Q&A loop
@@ -47,10 +48,11 @@ Instead of relying on a model's parametric memory—which can hallucinate or omi
 | `rag_pipeline/chunker.py` | `DocumentChunker` | Splits loaded `Document` objects into overlapping, token-bounded chunks using `RecursiveCharacterTextSplitter`. |
 | `rag_pipeline/embeddings.py` | `EmbeddingProvider` | Configures and exposes the normalized HuggingFace embedding model (`all-MiniLM-L6-v2`). |
 | `rag_pipeline/vector_store.py` | `VectorStore` | Persists chunks to Chroma with deterministic MD5 content hashes (preventing duplicate vectors) and executes cosine similarity search. |
-| `rag_pipeline/prompt_builder.py` | `PromptBuilder` | Formats retrieved `(Document, score)` chunks with `[Source N \| Page Number \| Retrieval_score]` headers and constructs grounded system/user messages. |
+| `rag_pipeline/prompt_builder.py` | `PromptBuilder` | Formats retrieved `(Document, score)` chunks with `[Source N \| Page Number \| Retrieval_score]` headers and constructs grounded system, history, and user messages. |
+| `rag_pipeline/memory.py` | `ConversationMemory` | Stores recent user/assistant turns up to a configurable limit (`max_history_turns`) and supports clearing history. |
 | `rag_pipeline/llm.py` | `LLMClient` | Wraps `ChatGroq` to send prompt messages to the LLM and return the generated text response. |
 | `rag_pipeline/pipeline.py` | `RAGPipeline` | Coordinates the end-to-end `ingest()` and `query()` workflows via dependency injection and provides a `from_config()` factory method. |
-| `rag_pipeline/cli.py` | `RAGCLI` | Manages the interactive command-line prompt loop, handles empty inputs and exit commands (`q` / `quit`), and prints answers. |
+| `rag_pipeline/cli.py` | `RAGCLI` | Manages the interactive command-line prompt loop, handles empty inputs, history reset (`clear`), and exit commands (`q` / `quit`), and prints answers. |
 | `symptoms.pdf` | Reference data | Source 25-page medical symptom reference document indexed into Chroma. |
 | `chroma/` | Vector store data | On-disk Chroma SQLite and HNSW index files created and updated during ingestion. |
 | `Pipfile` / `Pipfile.lock` | Dependencies | Manages Python 3.12 dependencies and locked package versions via Pipenv. |

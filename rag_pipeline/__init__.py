@@ -4,11 +4,13 @@ from rag_pipeline.config import RAGConfig
 from rag_pipeline.embeddings import EmbeddingProvider
 from rag_pipeline.llm import LLMClient
 from rag_pipeline.loader import PDFLoader
+from rag_pipeline.memory import ConversationMemory
 from rag_pipeline.pipeline import RAGPipeline
 from rag_pipeline.prompt_builder import PromptBuilder
 from rag_pipeline.vector_store import VectorStore
 
 __all__ = [
+    "ConversationMemory",
     "DocumentChunker",
     "EmbeddingProvider",
     "LLMClient",

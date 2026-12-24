@@ -38,12 +38,18 @@ class PromptBuilder:
         return "\n\n------\n\n".join(parts)
 
     def build_messages(
-        self, query: str, retrieved_chunks: list[tuple[Document, float]]
+        self,
+        query: str,
+        retrieved_chunks: list[tuple[Document, float]],
+        history: list[dict[str, str]] | None = None,
     ) -> list[dict[str, str]]:
-        """Assemble system and user chat messages grounded in the retrieved context."""
+        """Assemble system, history, and current user messages grounded in context."""
         context = self.format_context(retrieved_chunks)
         system_prompt = self.SYSTEM_PROMPT_TEMPLATE.format(context=context)
-        return [
+        messages: list[dict[str, str]] = [
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": query},
         ]
+        if history:
+            messages.extend(history)
+        messages.append({"role": "user", "content": query})
+        return messages

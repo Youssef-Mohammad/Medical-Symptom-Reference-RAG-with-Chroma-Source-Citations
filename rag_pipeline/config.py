@@ -18,6 +18,7 @@ class RAGConfig:
     llm_model_name: str = "openai/gpt-oss-20b"
     llm_temperature: float = 0.7
     top_k: int = 3
+    max_history_turns: int = 10
 
     @classmethod
     def from_env(cls) -> "RAGConfig":
