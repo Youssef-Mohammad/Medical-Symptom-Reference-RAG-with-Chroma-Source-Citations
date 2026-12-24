@@ -2,6 +2,7 @@ from rag_pipeline.chunker import DocumentChunker
 from rag_pipeline.cli import RAGCLI
 from rag_pipeline.config import RAGConfig
 from rag_pipeline.embeddings import EmbeddingProvider
+from rag_pipeline.inventory import DocumentInventory
 from rag_pipeline.llm import LLMClient
 from rag_pipeline.loader import (
     BaseDocumentLoader,
@@ -19,6 +20,7 @@ __all__ = [
     "ConversationMemory",
     "DirectoryLoader",
     "DocumentChunker",
+    "DocumentInventory",
     "EmbeddingProvider",
     "LLMClient",
     "PDFLoader",

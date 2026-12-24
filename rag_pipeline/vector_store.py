@@ -56,3 +56,11 @@ class VectorStore:
     ) -> list[tuple[Document, float]]:
         """Retrieve the top-k most similar chunks along with their distance scores."""
         return self._db.similarity_search_with_score(query, k=k)
+
+    def delete_by_source(self, source_name: str) -> None:
+        """Delete all vectors belonging to the given source filename."""
+        self._db.delete(where={"source": source_name})
+
+    def count(self) -> int:
+        """Return the total number of indexed chunks stored in Chroma."""
+        return int(self._db._collection.count())
