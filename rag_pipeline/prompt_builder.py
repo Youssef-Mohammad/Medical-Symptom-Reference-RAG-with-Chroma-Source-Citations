@@ -1,6 +1,7 @@
 import textwrap
 
 from langchain_core.documents import Document
+from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 
 
 class PromptBuilder:
@@ -42,15 +43,15 @@ class PromptBuilder:
         self,
         query: str,
         retrieved_chunks: list[tuple[Document, float]],
-        history: list[dict[str, str]] | None = None,
-    ) -> list[dict[str, str]]:
+        history: list[BaseMessage] | None = None,
+    ) -> list[BaseMessage]:
         """Assemble system, history, and current user messages grounded in context."""
         context = self.format_context(retrieved_chunks)
         system_prompt = self.SYSTEM_PROMPT_TEMPLATE.format(context=context)
-        messages: list[dict[str, str]] = [
-            {"role": "system", "content": system_prompt},
+        messages: list[BaseMessage] = [
+            SystemMessage(content=system_prompt),
         ]
         if history:
             messages.extend(history)
-        messages.append({"role": "user", "content": query})
+        messages.append(HumanMessage(content=query))
         return messages

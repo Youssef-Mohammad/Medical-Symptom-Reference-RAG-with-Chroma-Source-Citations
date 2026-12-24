@@ -2,6 +2,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from langchain_core.documents import Document
+from langchain_core.messages import BaseMessage
 
 from rag_pipeline.chunker import DocumentChunker
 from rag_pipeline.config import RAGConfig
@@ -123,7 +124,7 @@ class RAGPipeline:
 
         return _token_stream(), retrieved_chunks
 
-    def get_history(self) -> list[dict[str, str]]:
+    def get_history(self) -> list[BaseMessage]:
         """Return stored conversation history messages."""
         return self._memory.get_messages()
 

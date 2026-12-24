@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 
+from langchain_core.messages import BaseMessage
 from langchain_groq import ChatGroq
 
 
@@ -16,12 +17,12 @@ class LLMClient:
             temperature=temperature,
         )
 
-    def generate(self, messages: list[dict[str, str]]) -> str:
+    def generate(self, messages: list[BaseMessage]) -> str:
         """Invoke the LLM with chat messages and return the text response."""
         response = self._client.invoke(messages)
         return str(response.content)
 
-    def stream(self, messages: list[dict[str, str]]) -> Iterator[str]:
+    def stream(self, messages: list[BaseMessage]) -> Iterator[str]:
         """Stream response text tokens from the Groq chat model."""
         for chunk in self._client.stream(messages):
             if chunk.content:

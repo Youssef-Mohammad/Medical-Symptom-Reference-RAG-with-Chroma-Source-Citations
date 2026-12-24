@@ -5,6 +5,7 @@ from typing import Any
 
 import streamlit as st
 from langchain_core.documents import Document
+from langchain_core.messages import AIMessage, HumanMessage
 
 from rag_pipeline.config import RAGConfig
 from rag_pipeline.inventory import DocumentInventory
@@ -226,10 +227,12 @@ class StreamlitRAGApp:
             self._render_empty_state()
 
         for message in st.session_state.chat_messages:
-            with st.chat_message(message["role"]):
-                st.markdown(message["content"])
-                if message["role"] == "assistant" and message.get("sources"):
-                    self._render_sources(message["sources"])
+            role = "user" if isinstance(message, HumanMessage) else "assistant"
+            with st.chat_message(role):
+                st.markdown(str(message.content))
+                sources = message.additional_kwargs.get("sources")
+                if isinstance(message, AIMessage) and sources:
+                    self._render_sources(sources)
 
         prompt = st.chat_input(
             "Ask a question about your uploaded documents...")
@@ -261,8 +264,7 @@ class StreamlitRAGApp:
             )
             return
 
-        st.session_state.chat_messages.append(
-            {"role": "user", "content": prompt})
+        st.session_state.chat_messages.append(HumanMessage(content=prompt))
         with st.chat_message("user"):
             st.markdown(prompt)
 
@@ -278,11 +280,10 @@ class StreamlitRAGApp:
                 return
 
         st.session_state.chat_messages.append(
-            {
-                "role": "assistant",
-                "content": full_response,
-                "sources": serialized_sources,
-            }
+            AIMessage(
+                content=full_response,
+                additional_kwargs={"sources": serialized_sources},
+            )
         )
 
     @staticmethod
